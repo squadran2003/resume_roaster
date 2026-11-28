@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { authApi } from '../api/auth'
+import { getAttribution } from '../utils/attribution'
 
 const isBrowser = typeof window !== 'undefined'
 
@@ -12,6 +13,8 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isAuthenticated = computed(() => !!accessToken.value)
   const paymentsEnabled = computed(() => user.value?.payments_enabled ?? false)
+  // Includes the staff override from the backend.
+  const ghostJobsEnabled = computed(() => user.value?.ghost_jobs_enabled ?? false)
 
   async function login(email, password, turnstileToken) {
     const payload = { email, password }
@@ -43,12 +46,13 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function googleLogin(credential) {
-    const { data } = await authApi.googleLogin(credential)
+    // Attribution is only recorded by the backend when this creates a new account.
+    const { data } = await authApi.googleLogin(credential, getAttribution())
     accessToken.value = data.access
     localStorage.setItem('access_token', data.access)
     localStorage.setItem('refresh_token', data.refresh)
     await fetchMe()
   }
 
-  return { accessToken, user, isAuthenticated, paymentsEnabled, login, googleLogin, logout, fetchMe }
+  return { accessToken, user, isAuthenticated, paymentsEnabled, ghostJobsEnabled, login, googleLogin, logout, fetchMe }
 })

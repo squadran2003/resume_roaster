@@ -2,6 +2,7 @@ import io
 import logging
 import secrets
 import uuid as uuid_mod
+from urllib.parse import urlparse
 
 from django.conf import settings as django_settings
 from django.db import models
@@ -735,7 +736,7 @@ class ScoreCardImageView(APIView):
 
         # CTA
         draw.text((rx, 480), "Roast your resume too!", fill="#E64A19", font=font_md)
-        draw.text((rx, 530), "resume-roaster.com", fill="#ffffff80", font=font_xs)
+        draw.text((rx, 530), urlparse(django_settings.SITE_URL).netloc, fill="#ffffff80", font=font_xs)
 
         # Fire emoji placeholder (orange circle)
         draw.ellipse([50, 50, 90, 90], fill="#E64A19")

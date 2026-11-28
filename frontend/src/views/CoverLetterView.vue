@@ -18,9 +18,10 @@
 <script setup>
 import MarketingPage from '../components/MarketingPage.vue'
 import { useSeo } from '../composables/useSeo'
+import { siteUrl } from '../config/site'
 
 const heroTitle = 'Write a Tailored Cover Letter in Seconds'
-const url = 'https://resume-roaster.com/cover-letter-generator'
+const url = siteUrl('/cover-letter-generator')
 const title = 'Free AI Cover Letter Generator — Tailored to Any Job'
 const description = 'Generate a personalized cover letter with AI. Upload your resume, paste the job description, and get a tailored cover letter that matches your experience to the role — free.'
 

@@ -18,9 +18,10 @@
 <script setup>
 import MarketingPage from '../components/MarketingPage.vue'
 import { useSeo } from '../composables/useSeo'
+import { siteUrl } from '../config/site'
 
 const heroTitle = 'Is Your Resume ATS-Friendly?'
-const url = 'https://resume-roaster.com/ats-resume-checker'
+const url = siteUrl('/ats-resume-checker')
 const title = 'Free ATS Resume Checker — Scan Your Resume for Keywords & ATS Issues'
 const description = 'Free AI ATS resume checker. Paste a job description and see which keywords are missing, plus formatting and ATS-compatibility issues — before you apply.'
 

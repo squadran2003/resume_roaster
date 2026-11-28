@@ -221,6 +221,7 @@
 
 <script setup>
 import { useHead } from '@unhead/vue'
+import { SITE_URL, siteUrl } from '../config/site'
 import { useAuthStore } from '@/stores/auth'
 
 useHead({
@@ -229,14 +230,14 @@ useHead({
     { name: 'description', content: 'Upload your resume and job description. Get an AI-powered match score, ATS keyword analysis, bullet rewrites, cover letter, and full resume rewrite in seconds.' },
     { property: 'og:title', content: 'Resume Roaster - AI Resume Analyzer & ATS Checker' },
     { property: 'og:description', content: 'Upload your resume and job description. Get an AI-powered match score, ATS keyword analysis, bullet rewrites, cover letter, and full resume rewrite in seconds.' },
-    { property: 'og:url', content: 'https://resume-roaster.com/' },
+    { property: 'og:url', content: siteUrl('/') },
     { property: 'og:type', content: 'website' },
-    { property: 'og:image', content: 'https://resume-roaster.com/resume-roaster.png' },
+    { property: 'og:image', content: siteUrl('/resume-roaster.png') },
     { property: 'og:image:width', content: '1200' },
     { property: 'og:image:height', content: '630' },
   ],
   link: [
-    { rel: 'canonical', href: 'https://resume-roaster.com/' },
+    { rel: 'canonical', href: siteUrl('/') },
   ],
   script: [
     {
@@ -247,7 +248,7 @@ useHead({
           {
             '@type': 'WebApplication',
             'name': 'Resume Roaster',
-            'url': 'https://resume-roaster.com',
+            'url': SITE_URL,
             'description': 'AI-powered resume analyzer that scores job match, rewrites bullets, checks ATS compatibility, generates cover letters, and rewrites entire resumes.',
             'applicationCategory': 'BusinessApplication',
             'operatingSystem': 'Web',

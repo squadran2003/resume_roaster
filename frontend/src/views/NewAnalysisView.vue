@@ -72,6 +72,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useResumeStore } from '../stores/resume'
 import { useAnalysisStore } from '../stores/analysis'
 import { useAuthStore } from '../stores/auth'
+import { track } from '../utils/analytics'
 
 const router = useRouter()
 const route = useRoute()
@@ -114,6 +115,7 @@ async function submit() {
       jobTitle.value,
       company.value,
     )
+    track('analysis_started')
     await authStore.fetchMe()
     router.push(`/analysis/${result.id}`)
   } catch (e) {

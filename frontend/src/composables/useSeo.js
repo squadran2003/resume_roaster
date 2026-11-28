@@ -1,6 +1,7 @@
 import { useHead } from '@unhead/vue'
+import { siteUrl } from '../config/site'
 
-const IMAGE = 'https://resume-roaster.com/resume-roaster.png'
+const IMAGE = siteUrl('/resume-roaster.png')
 
 /**
  * Sets title/description/OG/Twitter/canonical plus WebPage + FAQPage JSON-LD

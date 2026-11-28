@@ -9,5 +9,36 @@ services:
     volumes:
       - redis_data:/data
 
+  # Self-hosted, cookieless analytics (https://umami.is). Dev only here; in
+  # production run the same image as its own Railway service + Postgres.
+  # Default login after first start: admin / umami — change it immediately.
+  umami:
+    image: ghcr.io/umami-software/umami:3.4.1
+    restart: unless-stopped
+    ports:
+      - "3001:3000"
+    environment:
+      DATABASE_URL: postgresql://umami:${UMAMI_DB_PASSWORD:-umami-dev}@umami-db:5432/umami
+      APP_SECRET: ${UMAMI_APP_SECRET:-dev-only-change-me}
+    depends_on:
+      umami-db:
+        condition: service_healthy
+
+  umami-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: umami
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: ${UMAMI_DB_PASSWORD:-umami-dev}
+    volumes:
+      - umami_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U umami -d umami"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
 volumes:
   redis_data:
+  umami_db_data:

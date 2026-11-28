@@ -12,6 +12,10 @@ ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="localhost,127.0.0.1", cast=Csv(
 
 FRONTEND_URL = config("FRONTEND_URL", default="http://localhost:5173")
 
+# Public canonical site URL (used in sitemap, robots.txt, share cards).
+# Changes when the domain moves — never hardcode the domain elsewhere.
+SITE_URL = config("SITE_URL", default="https://resume-roaster.com").rstrip("/")
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -123,6 +127,9 @@ OPENAI_MODEL = config("OPENAI_MODEL", default="gpt-4o")
 # --- Feature flags ---
 PAYMENTS_ENABLED = config("PAYMENTS_ENABLED", default=False, cast=bool)
 FREE_DAILY_ANALYSIS_LIMIT = config("FREE_DAILY_ANALYSIS_LIMIT", default=3, cast=int)
+# Ghost/scam job detection. Off until the domain move has settled; staff can
+# always use it (see apps.accounts.permissions.GhostJobsFeature).
+GHOST_JOBS_ENABLED = config("GHOST_JOBS_ENABLED", default=False, cast=bool)
 
 # --- Frontend origin (used for Stripe redirect URLs) ---
 FRONTEND_ORIGIN = config("FRONTEND_ORIGIN", default="http://localhost:5173")

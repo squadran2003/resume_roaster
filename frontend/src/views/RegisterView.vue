@@ -74,6 +74,14 @@
             :type="showPw ? 'text' : 'password'"
             required
             prepend-inner-icon="mdi-lock-check"
+            class="mb-3"
+          />
+          <v-select
+            v-model="heardAbout"
+            :items="heardAboutOptions"
+            label="How did you hear about us? (optional)"
+            prepend-inner-icon="mdi-bullhorn-outline"
+            clearable
             class="mb-4"
           />
           <div v-if="turnstileSiteKey" ref="turnstileRef" class="mb-4"></div>
@@ -95,19 +103,22 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useHead } from '@unhead/vue'
+import { siteUrl } from '../config/site'
 import { useAuthStore } from '../stores/auth'
 import { authApi } from '../api/auth'
 import GoogleSignInButton from '../components/GoogleSignInButton.vue'
+import { getAttribution } from '../utils/attribution'
+import { track } from '../utils/analytics'
 
 useHead({
   title: 'Create Account - Resume Roaster | Free AI Resume Analysis',
   meta: [
     { name: 'description', content: 'Create a free Resume Roaster account. Get 2 free credits to analyze your resume with AI — no credit card required.' },
     { property: 'og:title', content: 'Create Account - Resume Roaster | Free AI Resume Analysis' },
-    { property: 'og:url', content: 'https://resume-roaster.com/register' },
+    { property: 'og:url', content: siteUrl('/register') },
   ],
   link: [
-    { rel: 'canonical', href: 'https://resume-roaster.com/register' },
+    { rel: 'canonical', href: siteUrl('/register') },
   ],
 })
 
@@ -123,6 +134,18 @@ const error = ref(null)
 const success = ref(false)
 
 const googleClientId = ref('')
+const heardAbout = ref(null)
+// Values must match SignupAttribution.HeardAbout on the backend.
+const heardAboutOptions = [
+  { title: 'Search engine (Google, Bing…)', value: 'search' },
+  { title: 'LinkedIn', value: 'linkedin' },
+  { title: 'Reddit', value: 'reddit' },
+  { title: 'TikTok', value: 'tiktok' },
+  { title: 'YouTube', value: 'youtube' },
+  { title: 'Friend or colleague', value: 'friend' },
+  { title: 'AI assistant (ChatGPT, Claude…)', value: 'ai_assistant' },
+  { title: 'Other', value: 'other' },
+]
 const turnstileSiteKey = ref('')
 const turnstileToken = ref('')
 const turnstileRef = ref(null)
@@ -209,7 +232,9 @@ async function submit() {
   try {
     const payload = { email: email.value, password: password.value, password_confirm: password2.value }
     if (turnstileToken.value) payload.turnstile_token = turnstileToken.value
+    payload.attribution = { ...getAttribution(), heard_about: heardAbout.value || '' }
     await authApi.register(payload)
+    track('register', { method: 'email' })
     success.value = true
   } catch (e) {
     const data = e.response?.data

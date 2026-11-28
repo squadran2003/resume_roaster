@@ -80,6 +80,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useHead } from '@unhead/vue'
+import { siteUrl } from '../config/site'
 import { useAuthStore } from '../stores/auth'
 import { authApi } from '../api/auth'
 import GoogleSignInButton from '../components/GoogleSignInButton.vue'
@@ -89,10 +90,10 @@ useHead({
   meta: [
     { name: 'description', content: 'Sign in to Resume Roaster to access AI-powered resume analysis, ATS checking, and cover letter generation.' },
     { property: 'og:title', content: 'Sign In - Resume Roaster' },
-    { property: 'og:url', content: 'https://resume-roaster.com/login' },
+    { property: 'og:url', content: siteUrl('/login') },
   ],
   link: [
-    { rel: 'canonical', href: 'https://resume-roaster.com/login' },
+    { rel: 'canonical', href: siteUrl('/login') },
   ],
 })
 

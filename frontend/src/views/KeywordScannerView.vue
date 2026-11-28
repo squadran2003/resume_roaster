@@ -18,9 +18,10 @@
 <script setup>
 import MarketingPage from '../components/MarketingPage.vue'
 import { useSeo } from '../composables/useSeo'
+import { siteUrl } from '../config/site'
 
 const heroTitle = 'Match Your Resume to the Job Description'
-const url = 'https://resume-roaster.com/resume-keyword-scanner'
+const url = siteUrl('/resume-keyword-scanner')
 const title = 'Resume Keyword Scanner — Match Your Resume to Any Job Description'
 const description = 'Free resume keyword scanner. Compare your resume to a job description and see which keywords match, which are missing, and where to add them to pass keyword filters.'
 

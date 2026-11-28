@@ -8,6 +8,7 @@ import '@mdi/font/css/materialdesignicons.css'
 
 import App from './App.vue'
 import { routes, setupRouterGuards } from './router'
+import { captureAttribution } from './utils/attribution'
 
 const vuetify = createVuetify({
   ssr: true,
@@ -62,9 +63,10 @@ const vuetify = createVuetify({
 export const createApp = ViteSSG(
   App,
   { routes },
-  ({ app, router }) => {
+  ({ app, router, isClient }) => {
     app.use(createPinia())
     app.use(vuetify)
     setupRouterGuards(router)
+    if (isClient) captureAttribution()
   },
 )
