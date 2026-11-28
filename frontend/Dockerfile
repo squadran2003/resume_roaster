@@ -4,14 +4,16 @@ COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
 # Build-time config, set per Railway environment (production / staging).
-# Unset values fall back to production defaults in src/config/site.js.
+# Unset values fall back to production defaults (src/config/brands.js, site.js).
 ARG VITE_API_BASE_URL
+ARG VITE_BRAND
 ARG VITE_SITE_URL
 ARG VITE_NOINDEX
 ARG VITE_FEATURE_GHOST_JOBS
 ARG VITE_UMAMI_URL
 ARG VITE_UMAMI_WEBSITE_ID
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL \
+    VITE_BRAND=$VITE_BRAND \
     VITE_SITE_URL=$VITE_SITE_URL \
     VITE_NOINDEX=$VITE_NOINDEX \
     VITE_FEATURE_GHOST_JOBS=$VITE_FEATURE_GHOST_JOBS \

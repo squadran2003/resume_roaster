@@ -3,10 +3,10 @@
     <!-- Brand panel (desktop) -->
     <div class="auth-brand d-none d-md-flex">
       <div class="d-flex flex-column justify-center pa-12">
-        <v-icon icon="mdi-fire" color="primary" size="56" class="mb-5" />
-        <h2 class="text-h4 font-weight-bold text-white mb-3">Resume Roaster</h2>
+        <v-icon :icon="brand.icon" color="primary" size="56" class="mb-5" />
+        <h2 class="text-h4 font-weight-bold text-white mb-3">{{ brand.name }}</h2>
         <p class="text-body-1" style="color: rgba(255,255,255,0.7); max-width: 340px;">
-          AI-powered match scoring, keyword analysis, bullet rewrites, and cover letters — in seconds.
+          {{ brand.authTagline }}
         </p>
         <div class="mt-10 d-flex flex-column" style="gap: 16px;">
           <div v-for="item in brandPoints" :key="item" class="d-flex align-center" style="gap: 10px;">
@@ -22,8 +22,8 @@
       <div style="width: 100%; max-width: 400px;">
         <!-- Mobile logo -->
         <div class="d-flex d-md-none align-center mb-6" style="gap: 8px;">
-          <v-icon icon="mdi-fire" color="primary" size="28" />
-          <span class="text-h6 font-weight-bold">Resume Roaster</span>
+          <v-icon :icon="brand.icon" color="primary" size="28" />
+          <span class="text-h6 font-weight-bold">{{ brand.name }}</span>
         </div>
 
         <h1 class="text-h5 font-weight-bold mb-1">Welcome back</h1>
@@ -81,15 +81,16 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useHead } from '@unhead/vue'
 import { siteUrl } from '../config/site'
+import { brand } from '../config/brand'
 import { useAuthStore } from '../stores/auth'
 import { authApi } from '../api/auth'
 import GoogleSignInButton from '../components/GoogleSignInButton.vue'
 
 useHead({
-  title: 'Sign In - Resume Roaster',
+  title: `Sign In - ${brand.name}`,
   meta: [
-    { name: 'description', content: 'Sign in to Resume Roaster to access AI-powered resume analysis, ATS checking, and cover letter generation.' },
-    { property: 'og:title', content: 'Sign In - Resume Roaster' },
+    { name: 'description', content: `Sign in to ${brand.name} to access AI-powered resume analysis, ATS checking, and cover letter generation.` },
+    { property: 'og:title', content: `Sign In - ${brand.name}` },
     { property: 'og:url', content: siteUrl('/login') },
   ],
   link: [
@@ -206,7 +207,7 @@ async function submit() {
 }
 
 .auth-brand {
-  background: linear-gradient(135deg, #0d0d1a 0%, #1a1a2e 50%, #0f3460 100%);
+  background: linear-gradient(135deg, rgb(var(--v-theme-hero-1)) 0%, rgb(var(--v-theme-hero-2)) 50%, rgb(var(--v-theme-hero-3)) 100%);
 }
 
 @media (max-width: 960px) {

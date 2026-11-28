@@ -664,11 +664,15 @@ class ScoreCardImageView(APIView):
             font_sm = font_lg
             font_xs = font_lg
 
+        brand = django_settings.BRAND
+        accent = brand["card_accent"]
+
         # Background gradient effect — draw colored rectangles
+        (r0, g0, b0), (r1, g1, b1) = brand["card_gradient"]
         for i in range(H):
-            r = int(13 + (15 * i / H))
-            g = int(13 + (52 * i / H))
-            b = int(26 + (96 * i / H))
+            r = int(r0 + ((r1 - r0) * i / H))
+            g = int(g0 + ((g1 - g0) * i / H))
+            b = int(b0 + ((b1 - b0) * i / H))
             draw.line([(0, i), (W, i)], fill=(r, g, b))
 
         # Score circle
@@ -706,7 +710,7 @@ class ScoreCardImageView(APIView):
         # Right side info
         rx = 520
         # Title
-        draw.text((rx, 100), "Resume Roaster", fill="#E64A19", font=font_md)
+        draw.text((rx, 100), brand["name"], fill=accent, font=font_md)
         draw.text((rx, 150), "AI Resume Analysis", fill="#ffffff99", font=font_xs)
 
         # Job info
@@ -735,12 +739,12 @@ class ScoreCardImageView(APIView):
             draw.text((rx + 28, y - 2), text, fill="white", font=font_xs)
 
         # CTA
-        draw.text((rx, 480), "Roast your resume too!", fill="#E64A19", font=font_md)
+        draw.text((rx, 480), "Roast your resume too!", fill=accent, font=font_md)
         draw.text((rx, 530), urlparse(django_settings.SITE_URL).netloc, fill="#ffffff80", font=font_xs)
 
         # Fire emoji placeholder (orange circle)
-        draw.ellipse([50, 50, 90, 90], fill="#E64A19")
-        draw.text((100, 52), "Resume Roaster", fill="white", font=font_md)
+        draw.ellipse([50, 50, 90, 90], fill=accent)
+        draw.text((100, 52), brand["name"], fill="white", font=font_md)
 
         buf = io.BytesIO()
         img.save(buf, format="PNG", optimize=True)

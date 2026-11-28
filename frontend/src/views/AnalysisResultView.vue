@@ -584,7 +584,7 @@ onUnmounted(() => {
 
 .premium-card {
   border: 1px solid rgba(0, 0, 0, 0.06);
-  background: linear-gradient(135deg, rgba(230, 74, 25, 0.02), rgba(63, 81, 181, 0.02));
+  background: linear-gradient(135deg, rgba(var(--v-theme-brand), 0.02), rgba(63, 81, 181, 0.02));
 }
 
 .pulse-icon {

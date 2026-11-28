@@ -10,8 +10,8 @@
       />
       <v-app-bar-title>
         <router-link to="/" class="text-white text-decoration-none font-weight-bold d-flex align-center" style="gap: 8px; width: fit-content;">
-          <v-icon icon="mdi-fire" color="primary" size="28" />
-          <span>Resume Roaster</span>
+          <v-icon :icon="brand.icon" color="primary" size="28" />
+          <span>{{ brand.name }}</span>
         </router-link>
       </v-app-bar-title>
 
@@ -42,9 +42,9 @@
       <v-list nav>
         <v-list-item class="mb-2">
           <template #prepend>
-            <v-icon icon="mdi-fire" color="primary" />
+            <v-icon :icon="brand.icon" color="primary" />
           </template>
-          <v-list-item-title class="font-weight-bold">Resume Roaster</v-list-item-title>
+          <v-list-item-title class="font-weight-bold">{{ brand.name }}</v-list-item-title>
         </v-list-item>
         <v-divider class="mb-2" />
         <template v-if="auth.isAuthenticated">
@@ -86,6 +86,7 @@
 import { ref, reactive, onMounted, provide } from 'vue'
 import { useTheme } from 'vuetify'
 import { useAuthStore } from './stores/auth'
+import { brand } from './config/brand'
 
 const auth = useAuthStore()
 const theme = useTheme()

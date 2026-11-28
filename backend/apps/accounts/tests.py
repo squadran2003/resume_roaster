@@ -1,8 +1,13 @@
 from unittest import mock
 
+from django.core.exceptions import ImproperlyConfigured
 from django.test import TestCase, override_settings
 from rest_framework.exceptions import NotFound
 from rest_framework.test import APIClient, APIRequestFactory
+
+from apps.analysis.models import AnalysisResult, JobDescription
+from apps.resumes.models import Resume
+from config.brand import BRANDS, get_brand
 
 from .attribution import clean_attribution
 from .models import SignupAttribution, User
@@ -155,3 +160,36 @@ class SiteUrlTests(TestCase):
         self.assertIn("<loc>https://callbackhq.com/</loc>", sitemap)
         self.assertNotIn("resume-roaster.com", sitemap)
         self.assertIn("Sitemap: https://callbackhq.com/sitemap.xml", robots)
+
+
+class BrandTests(TestCase):
+    def setUp(self):
+        user = User.objects.create_user(email="b@example.com", password="pw-123456789")
+        resume = Resume.objects.create(
+            user=user, file="x.pdf", original_filename="x.pdf", file_size=1,
+            mime_type="application/pdf",
+        )
+        jd = JobDescription.objects.create(user=user, title="Engineer", raw_text="jd")
+        AnalysisResult.objects.create(
+            resume=resume, job_description=jd, status="done", match_score=80,
+            share_token="brandtok",
+        )
+
+    def test_unknown_brand_fails_loudly(self):
+        with self.assertRaises(ImproperlyConfigured):
+            get_brand("nope")
+
+    def test_default_brand_is_roaster(self):
+        self.assertEqual(get_brand(None)["name"], "Resume Roaster")
+
+    @override_settings(BRAND=BRANDS["callback"])
+    def test_share_page_uses_brand_name(self):
+        html = self.client.get("/share/brandtok/").content.decode()
+        self.assertIn("— Callback HQ</title>", html)
+        self.assertNotIn("Resume Roaster", html)
+
+    @override_settings(BRAND=BRANDS["callback"])
+    def test_score_card_renders_for_each_brand(self):
+        resp = self.client.get("/api/v1/analysis/shared/brandtok/image.png")
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp["Content-Type"], "image/png")

@@ -86,7 +86,7 @@ def share_scorecard(request, token):
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Resume Score: {score}/100 — Resume Roaster</title>
+<title>Resume Score: {score}/100 — {escape(settings.BRAND["name"])}</title>
 <meta property="og:title" content="{escape(title)}">
 <meta property="og:description" content="{escape(description)}">
 <meta property="og:image" content="{escape(image_url)}">
@@ -101,7 +101,7 @@ def share_scorecard(request, token):
 <meta http-equiv="refresh" content="0;url={escape(share_page_url)}">
 </head>
 <body>
-<p>Redirecting to <a href="{escape(share_page_url)}">Resume Roaster</a>...</p>
+<p>Redirecting to <a href="{escape(share_page_url)}">{escape(settings.BRAND["name"])}</a>...</p>
 </body>
 </html>"""
     return HttpResponse(html, content_type="text/html")

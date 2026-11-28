@@ -9,6 +9,7 @@ import '@mdi/font/css/materialdesignicons.css'
 import App from './App.vue'
 import { routes, setupRouterGuards } from './router'
 import { captureAttribution } from './utils/attribution'
+import { brand } from './config/brand'
 
 const vuetify = createVuetify({
   ssr: true,
@@ -18,34 +19,8 @@ const vuetify = createVuetify({
   theme: {
     defaultTheme: 'light',
     themes: {
-      light: {
-        colors: {
-          primary: '#E64A19',
-          'primary-darken-1': '#BF360C',
-          secondary: '#1A1A2E',
-          accent: '#FF7043',
-          surface: '#FFFFFF',
-          background: '#F5F5F7',
-          error: '#D32F2F',
-          warning: '#F57C00',
-          success: '#2E7D32',
-          info: '#0288D1',
-        },
-      },
-      dark: {
-        colors: {
-          primary: '#FF7043',
-          'primary-darken-1': '#E64A19',
-          secondary: '#16213E',
-          accent: '#FFAB91',
-          surface: '#1E1E2E',
-          background: '#12121F',
-          error: '#EF9A9A',
-          warning: '#FFCC02',
-          success: '#A5D6A7',
-          info: '#4FC3F7',
-        },
-      },
+      light: { colors: brand.theme.light },
+      dark: { colors: brand.theme.dark },
     },
   },
   defaults: {

@@ -2,6 +2,8 @@ from pathlib import Path
 from datetime import timedelta
 from decouple import config, Csv
 
+from config.brand import get_brand
+
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 SECRET_KEY = config("DJANGO_SECRET_KEY")
@@ -12,9 +14,12 @@ ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="localhost,127.0.0.1", cast=Csv(
 
 FRONTEND_URL = config("FRONTEND_URL", default="http://localhost:5173")
 
+# Active brand (roaster | callback) — must match the frontend's VITE_BRAND.
+BRAND = get_brand(config("BRAND", default="roaster"))
+
 # Public canonical site URL (used in sitemap, robots.txt, share cards).
 # Changes when the domain moves — never hardcode the domain elsewhere.
-SITE_URL = config("SITE_URL", default="https://resume-roaster.com").rstrip("/")
+SITE_URL = config("SITE_URL", default=BRAND["default_site_url"]).rstrip("/")
 
 INSTALLED_APPS = [
     "django.contrib.admin",

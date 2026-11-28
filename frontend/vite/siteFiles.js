@@ -1,10 +1,11 @@
 // Build-time generation of files that depend on the deploy environment:
 //   - sitemap.xml / robots.txt  (domain from VITE_SITE_URL, routes from publicRoutes.js)
 //   - serve.json                (SPA rewrites; + X-Robots-Tag noindex when VITE_NOINDEX)
-//   - index.html                (%SITE_URL% placeholders, Umami tag, noindex meta)
+//   - index.html                (%SITE_URL% / %BRAND_*% placeholders, Umami tag, noindex meta)
 // Replaces the static copies that used to live in public/.
 
 import { enabledPublicRoutes } from '../src/config/publicRoutes.js'
+import { resolveBrand } from '../src/config/brands.js'
 
 // Client-rendered routes `serve` must rewrite to index.html. Prerendered pages
 // are real files, which is why `serve` runs WITHOUT -s (see Dockerfile).
@@ -12,10 +13,19 @@ const SPA_REWRITES = ['/dashboard', '/upload', '/analysis/**', '/linkedin', '/ac
 
 const ROBOTS_DISALLOW = ['/dashboard', '/upload', '/analysis/', '/linkedin', '/account', '/api/', '/admin/']
 
-const escapeAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+const escapeAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 export function siteFiles(env) {
-  const siteUrl = (env.VITE_SITE_URL || 'https://resume-roaster.com').replace(/\/+$/, '')
+  const brand = resolveBrand(env.VITE_BRAND)
+  const siteUrl = (env.VITE_SITE_URL || brand.defaultSiteUrl).replace(/\/+$/, '')
+  const placeholders = {
+    '%SITE_URL%': siteUrl,
+    '%BRAND_NAME%': escapeAttr(brand.name),
+    '%BRAND_HOME_TITLE%': escapeAttr(brand.homeTitle),
+    '%BRAND_DESCRIPTION%': escapeAttr(brand.description),
+    '%BRAND_FAVICON%': brand.favicon,
+    '%BRAND_OG_IMAGE%': brand.ogImage,
+  }
   const noindex = env.VITE_NOINDEX === 'true'
   const features = { ghostJobs: env.VITE_FEATURE_GHOST_JOBS === 'true' }
   const umamiUrl = (env.VITE_UMAMI_URL || '').replace(/\/+$/, '')
@@ -76,7 +86,8 @@ export function siteFiles(env) {
     transformIndexHtml: {
       order: 'pre',
       handler(html) {
-        let out = html.replaceAll('%SITE_URL%', siteUrl)
+        let out = html
+        for (const [key, value] of Object.entries(placeholders)) out = out.replaceAll(key, value)
         const tags = []
         if (noindex) {
           tags.push({ tag: 'meta', attrs: { name: 'robots', content: 'noindex, nofollow' }, injectTo: 'head-prepend' })

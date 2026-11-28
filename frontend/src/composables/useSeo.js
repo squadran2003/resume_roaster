@@ -1,7 +1,8 @@
 import { useHead } from '@unhead/vue'
 import { siteUrl } from '../config/site'
+import { brand } from '../config/brand'
 
-const IMAGE = siteUrl('/resume-roaster.png')
+const IMAGE = siteUrl(brand.ogImage)
 
 /**
  * Sets title/description/OG/Twitter/canonical plus WebPage + FAQPage JSON-LD

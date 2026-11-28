@@ -2,7 +2,10 @@
 // Values are baked in at build time (prerendered HTML depends on them), so they
 // come from VITE_* env vars — never hardcode the domain anywhere else.
 
-export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://resume-roaster.com').replace(/\/+$/, '')
+import { brand } from './brand.js'
+
+// Falls back to the active brand's domain.
+export const SITE_URL = (import.meta.env.VITE_SITE_URL || brand.defaultSiteUrl).replace(/\/+$/, '')
 
 /** Absolute URL for a site path, e.g. siteUrl('/login'). */
 export function siteUrl(path = '/') {

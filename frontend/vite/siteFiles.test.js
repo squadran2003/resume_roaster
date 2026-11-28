@@ -8,7 +8,7 @@ function build(env) {
   const files = {}
   plugin.generateBundle.call({ emitFile: ({ fileName, source }) => { files[fileName] = source } })
   const html = plugin.transformIndexHtml.handler(
-    '<html><head><link rel="canonical" href="%SITE_URL%/"></head></html>',
+    '<html><head><title>%BRAND_HOME_TITLE%</title><meta property="og:site_name" content="%BRAND_NAME%"><link rel="icon" href="%BRAND_FAVICON%"><link rel="canonical" href="%SITE_URL%/"></head></html>',
   )
   return { files, html }
 }
@@ -54,6 +54,24 @@ describe('siteFiles plugin', () => {
     expect(rewrites.map((r) => r.source)).toEqual(
       ['/dashboard', '/upload', '/analysis/**', '/linkedin', '/account', '/share/**'],
     )
+  })
+
+  it('fills brand placeholders (roaster by default, escaped)', () => {
+    const { html } = build({})
+    expect(html.html).toContain('<title>Resume Roaster - AI Resume Analyzer &amp; ATS Checker</title>')
+    expect(html.html).toContain('content="Resume Roaster"')
+    expect(html.html).not.toContain('%BRAND_')
+  })
+
+  it('switches brand and default domain with VITE_BRAND', () => {
+    const { files, html } = build({ VITE_BRAND: 'callback' })
+    expect(html.html).toContain('content="Callback HQ"')
+    expect(html.html).toContain('href="https://callbackhq.com/"')
+    expect(files['sitemap.xml']).toContain('<loc>https://callbackhq.com/</loc>')
+  })
+
+  it('fails the build on an unknown brand', () => {
+    expect(() => siteFiles({ VITE_BRAND: 'typo' })).toThrow(/Unknown VITE_BRAND/)
   })
 
   it('emits nothing during the SSR build', () => {
