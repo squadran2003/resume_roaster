@@ -66,3 +66,9 @@ resume_roaster/          # repo root
 - AI calls are async (Celery tasks) — return a job ID immediately, poll for results.
 - Use Django's `get_object_or_404` with ownership checks: `Resume.objects.get(id=id, user=request.user)`.
 - Log errors but never log PII or file contents.
+
+## Secrets
+- Never store any secrets in your context
+
+## Git
+- You can commit changes but not push

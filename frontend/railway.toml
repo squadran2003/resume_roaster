@@ -1,15 +1,8 @@
 [build]
-builder = "dockerfile"
+builder = "DOCKERFILE"
 dockerfilePath = "Dockerfile"
-buildArgs = [
-  "VITE_API_BASE_URL",
-  "VITE_BRAND",
-  "VITE_SITE_URL",
-  "VITE_NOINDEX",
-  "VITE_FEATURE_GHOST_JOBS",
-  "VITE_UMAMI_URL",
-  "VITE_UMAMI_WEBSITE_ID",
-]
+# Build-time VITE_* values: Railway passes service variables to any matching
+# ARG in the Dockerfile automatically — set them per environment in the UI.
 
 [deploy]
 healthcheckPath = "/"
