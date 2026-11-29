@@ -70,6 +70,8 @@ TEMPLATES = [
 ]
 
 ASGI_APPLICATION = "config.asgi.application"
+# Not used at runtime (gunicorn+uvicorn serve ASGI); Nixpacks' Django detection requires it.
+WSGI_APPLICATION = "config.wsgi.application"
 
 AUTH_USER_MODEL = "accounts.User"
 
