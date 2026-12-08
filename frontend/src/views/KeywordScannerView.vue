@@ -18,14 +18,16 @@
 <script setup>
 import MarketingPage from '../components/MarketingPage.vue'
 import { useSeo } from '../composables/useSeo'
+import { siteUrl } from '../config/site'
+import { brand } from '../config/brand'
 
 const heroTitle = 'Match Your Resume to the Job Description'
-const url = 'https://resume-roaster.com/resume-keyword-scanner'
+const url = siteUrl('/resume-keyword-scanner')
 const title = 'Resume Keyword Scanner — Match Your Resume to Any Job Description'
 const description = 'Free resume keyword scanner. Compare your resume to a job description and see which keywords match, which are missing, and where to add them to pass keyword filters.'
 
 const introBody =
-  'Recruiters and ATS software search for specific keywords pulled straight from the job description. If those terms aren\'t on your resume, you don\'t surface in searches and you can be filtered out. Resume Roaster compares your resume to the posting word-for-word and shows a color-coded map of what you\'re matching and what you\'re missing.'
+  `Recruiters and ATS software search for specific keywords pulled straight from the job description. If those terms aren\'t on your resume, you don\'t surface in searches and you can be filtered out. ${brand.name} compares your resume to the posting word-for-word and shows a color-coded map of what you\'re matching and what you\'re missing.`
 
 const features = [
   { icon: 'mdi-fire', title: 'Keyword Heatmap', description: 'A color-coded map of every job-description keyword — matched terms in green, gaps in red — ranked by how important they are to the role.' },
@@ -40,9 +42,9 @@ const steps = [
 ]
 
 const faqs = [
-  { q: 'How does the resume keyword scanner work?', a: 'Paste a job description and upload your resume. Resume Roaster extracts the important keywords from the posting, checks each against your resume, and shows a color-coded heatmap of matches and gaps plus a match score.' },
+  { q: 'How does the resume keyword scanner work?', a: `Paste a job description and upload your resume. ${brand.name} extracts the important keywords from the posting, checks each against your resume, and shows a color-coded heatmap of matches and gaps plus a match score.` },
   { q: 'What keywords should be on my resume?', a: 'The ones the specific job description emphasizes — skills, tools, certifications, and role-specific terms. The scanner surfaces these automatically for each job so you don\'t have to guess.' },
-  { q: 'Isn\'t adding keywords just gaming the system?', a: 'No — the goal is to accurately reflect experience you already have using the language the employer uses. Resume Roaster flags genuine gaps; it never encourages stuffing in skills you don\'t have.' },
+  { q: 'Isn\'t adding keywords just gaming the system?', a: `No — the goal is to accurately reflect experience you already have using the language the employer uses. ${brand.name} flags genuine gaps; it never encourages stuffing in skills you don\'t have.` },
   { q: 'Is the keyword scanner free?', a: 'You get 2 free credits on signup with no credit card required, enough to scan your resume against a job. Additional credits start at $9 for 3.' },
 ]
 

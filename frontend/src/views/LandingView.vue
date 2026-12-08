@@ -83,6 +83,35 @@
       </v-container>
     </section>
 
+    <!-- Ghost & scam job check (build flag; kept out of prerender/sitemap while off) -->
+    <section v-if="FEATURES.ghostJobs" class="py-16">
+      <v-container>
+        <div class="text-center mb-10">
+          <h2 class="text-h4 font-weight-bold mb-2">Only apply to jobs that can call you back</h2>
+          <p class="text-medium-emphasis mx-auto" style="max-width: 620px;">
+            Ghost jobs and job scams waste weeks of applications. Paste any posting and get two separate
+            checks — free, no account needed for your first one.
+          </p>
+        </div>
+        <v-row justify="center">
+          <v-col v-for="item in ghostJobPoints" :key="item.title" cols="12" sm="6" md="5">
+            <v-card height="100%" elevation="0" class="pa-6 feature-card">
+              <div class="d-flex align-center mb-3" style="gap: 10px;">
+                <v-icon :icon="item.icon" :color="item.color" size="28" />
+                <div class="text-h6 font-weight-bold">{{ item.title }}</div>
+              </div>
+              <div class="text-body-2 text-medium-emphasis">{{ item.description }}</div>
+            </v-card>
+          </v-col>
+        </v-row>
+        <div class="text-center mt-8">
+          <v-btn to="/ghost-job-checker" color="primary" size="large" variant="flat" prepend-icon="mdi-ghost-outline" class="font-weight-bold">
+            Check a Job Posting
+          </v-btn>
+        </div>
+      </v-container>
+    </section>
+
     <!-- How it works -->
     <section class="py-16">
       <v-container>
@@ -158,14 +187,14 @@
     <section class="py-16">
       <v-container>
         <div class="text-center mb-10">
-          <h2 class="text-h4 font-weight-bold mb-2">Job seekers love Resume Roaster</h2>
+          <h2 class="text-h4 font-weight-bold mb-2">Job seekers love {{ brand.name }}</h2>
           <p class="text-medium-emphasis">Join thousands who've improved their resumes and landed interviews.</p>
         </div>
 
         <!-- Stats -->
         <v-row justify="center" class="mb-12">
           <v-col cols="6" sm="3" v-for="stat in socialStats" :key="stat.label" class="text-center">
-            <div class="text-h4 font-weight-bold" style="color: #E64A19;">{{ stat.value }}</div>
+            <div class="text-h4 font-weight-bold" style="color: rgb(var(--v-theme-brand));">{{ stat.value }}</div>
             <div class="text-body-2 text-medium-emphasis">{{ stat.label }}</div>
           </v-col>
         </v-row>
@@ -199,15 +228,16 @@
           <router-link to="/ats-resume-checker" class="text-decoration-none text-medium-emphasis text-body-2">ATS Resume Checker</router-link>
           <router-link to="/resume-keyword-scanner" class="text-decoration-none text-medium-emphasis text-body-2">Resume Keyword Scanner</router-link>
           <router-link to="/cover-letter-generator" class="text-decoration-none text-medium-emphasis text-body-2">Cover Letter Generator</router-link>
+          <router-link v-if="FEATURES.ghostJobs" to="/ghost-job-checker" class="text-decoration-none text-medium-emphasis text-body-2">Ghost Job Checker</router-link>
         </div>
         <v-divider class="mb-6" />
         <div class="d-flex flex-wrap justify-space-between align-center gap-4">
           <div class="d-flex align-center" style="gap: 8px;">
-            <v-icon icon="mdi-fire" color="primary" size="22" />
-            <span class="font-weight-bold">Resume Roaster</span>
+            <v-icon :icon="brand.icon" color="primary" size="22" />
+            <span class="font-weight-bold">{{ brand.name }}</span>
           </div>
           <span class="text-medium-emphasis text-body-2">
-            &copy; {{ new Date().getFullYear() }} Resume Roaster. All rights reserved.
+            &copy; {{ new Date().getFullYear() }} {{ brand.name }}. All rights reserved.
           </span>
           <div class="d-flex gap-4">
             <router-link to="/login" class="text-decoration-none text-medium-emphasis text-body-2">Login</router-link>
@@ -221,22 +251,24 @@
 
 <script setup>
 import { useHead } from '@unhead/vue'
+import { FEATURES, SITE_URL, siteUrl } from '../config/site'
+import { brand } from '../config/brand'
 import { useAuthStore } from '@/stores/auth'
 
 useHead({
-  title: 'Resume Roaster - AI Resume Analyzer & ATS Checker',
+  title: brand.homeTitle,
   meta: [
     { name: 'description', content: 'Upload your resume and job description. Get an AI-powered match score, ATS keyword analysis, bullet rewrites, cover letter, and full resume rewrite in seconds.' },
-    { property: 'og:title', content: 'Resume Roaster - AI Resume Analyzer & ATS Checker' },
+    { property: 'og:title', content: brand.homeTitle },
     { property: 'og:description', content: 'Upload your resume and job description. Get an AI-powered match score, ATS keyword analysis, bullet rewrites, cover letter, and full resume rewrite in seconds.' },
-    { property: 'og:url', content: 'https://resume-roaster.com/' },
+    { property: 'og:url', content: siteUrl('/') },
     { property: 'og:type', content: 'website' },
-    { property: 'og:image', content: 'https://resume-roaster.com/resume-roaster.png' },
+    { property: 'og:image', content: siteUrl(brand.ogImage) },
     { property: 'og:image:width', content: '1200' },
     { property: 'og:image:height', content: '630' },
   ],
   link: [
-    { rel: 'canonical', href: 'https://resume-roaster.com/' },
+    { rel: 'canonical', href: siteUrl('/') },
   ],
   script: [
     {
@@ -246,8 +278,8 @@ useHead({
         '@graph': [
           {
             '@type': 'WebApplication',
-            'name': 'Resume Roaster',
-            'url': 'https://resume-roaster.com',
+            'name': brand.name,
+            'url': SITE_URL,
             'description': 'AI-powered resume analyzer that scores job match, rewrites bullets, checks ATS compatibility, generates cover letters, and rewrites entire resumes.',
             'applicationCategory': 'BusinessApplication',
             'operatingSystem': 'Web',
@@ -273,7 +305,7 @@ useHead({
             'mainEntity': [
               {
                 '@type': 'Question',
-                'name': 'How does Resume Roaster work?',
+                'name': `How does ${brand.name} work?`,
                 'acceptedAnswer': {
                   '@type': 'Answer',
                   'text': 'Upload your resume (PDF or DOCX) and paste the job description. Our AI analyzes the match, scores compatibility 0-100, rewrites weak bullets, flags ATS issues, and generates a tailored cover letter — all in seconds.'
@@ -281,7 +313,7 @@ useHead({
               },
               {
                 '@type': 'Question',
-                'name': 'Is Resume Roaster free?',
+                'name': `Is ${brand.name} free?`,
                 'acceptedAnswer': {
                   '@type': 'Answer',
                   'text': 'You get 2 free credits on signup with no credit card required. Additional credits start at $9 for 3 credits.'
@@ -292,7 +324,7 @@ useHead({
                 'name': 'What is an ATS keyword check?',
                 'acceptedAnswer': {
                   '@type': 'Answer',
-                  'text': 'ATS (Applicant Tracking System) software scans resumes for keywords from the job description. Resume Roaster shows exactly which keywords are present and which are missing with a color-coded heatmap.'
+                  'text': `ATS (Applicant Tracking System) software scans resumes for keywords from the job description. ${brand.name} shows exactly which keywords are present and which are missing with a color-coded heatmap.`
                 }
               }
             ]
@@ -343,6 +375,21 @@ const features = [
   },
 ]
 
+const ghostJobPoints = [
+  {
+    icon: 'mdi-ghost-outline',
+    color: 'warning',
+    title: 'Ghost Job Risk',
+    description: 'Talent pools, "always hiring" listings, missing pay ranges and roles left open for months — signs a company may not be actively filling the job.',
+  },
+  {
+    icon: 'mdi-shield-alert-outline',
+    color: 'error',
+    title: 'Scam Risk',
+    description: 'Requests for money, equipment purchases or bank details, chat-only interviews and free-email recruiters — signs commonly associated with job fraud.',
+  },
+]
+
 const socialStats = [
   { value: '5,000+', label: 'Resumes analyzed' },
   { value: '85%', label: 'Score improvement avg.' },
@@ -369,7 +416,7 @@ const steps = [
 
 <style scoped>
 .hero-section {
-  background: linear-gradient(135deg, #0d0d1a 0%, #1a1a2e 40%, #0f3460 100%);
+  background: linear-gradient(135deg, rgb(var(--v-theme-hero-1)) 0%, rgb(var(--v-theme-hero-2)) 40%, rgb(var(--v-theme-hero-3)) 100%);
   color: white;
   min-height: min(100svh, 700px);
   display: flex;
@@ -385,7 +432,7 @@ const steps = [
   transform: translate(-50%, -50%);
   width: 700px;
   height: 700px;
-  background: radial-gradient(ellipse, rgba(230, 74, 25, 0.12) 0%, transparent 70%);
+  background: radial-gradient(ellipse, rgba(var(--v-theme-brand), 0.12) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -408,7 +455,7 @@ const steps = [
 }
 
 .hero-cta {
-  box-shadow: 0 0 32px rgba(230, 74, 25, 0.35);
+  box-shadow: 0 0 32px rgba(var(--v-theme-brand), 0.35);
 }
 
 /* Hero entrance animation */
@@ -436,7 +483,7 @@ const steps = [
   width: 64px;
   height: 64px;
   border-radius: 16px;
-  background: rgba(230, 74, 25, 0.08);
+  background: rgba(var(--v-theme-brand), 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -448,8 +495,8 @@ const steps = [
 }
 .feature-card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 16px 40px rgba(230, 74, 25, 0.1) !important;
-  border-color: rgba(230, 74, 25, 0.25) !important;
+  box-shadow: 0 16px 40px rgba(var(--v-theme-brand), 0.1) !important;
+  border-color: rgba(var(--v-theme-brand), 0.25) !important;
 }
 
 /* Steps */
@@ -476,7 +523,7 @@ const steps = [
   right: -1rem;
   width: calc(2rem);
   height: 2px;
-  background: linear-gradient(to right, #e64a19, rgba(230, 74, 25, 0.15));
+  background: linear-gradient(to right, rgb(var(--v-theme-brand)), rgba(var(--v-theme-brand), 0.15));
 }
 
 @media (max-width: 700px) {
@@ -489,29 +536,29 @@ const steps = [
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #E64A19, #BF360C);
+  background: linear-gradient(135deg, rgb(var(--v-theme-brand)), rgb(var(--v-theme-brand-dark)));
   color: white;
   font-size: 1.25rem;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 16px rgba(230, 74, 25, 0.3);
+  box-shadow: 0 4px 16px rgba(var(--v-theme-brand), 0.3);
 }
 
 /* Sample output card */
 .sample-card {
   border: 1px solid rgba(0, 0, 0, 0.08) !important;
-  box-shadow: 0 0 60px rgba(230, 74, 25, 0.06) !important;
+  box-shadow: 0 0 60px rgba(var(--v-theme-brand), 0.06) !important;
 }
 
 /* CTA */
 .cta-section {
-  background: linear-gradient(135deg, #E64A19 0%, #BF360C 100%);
+  background: linear-gradient(135deg, rgb(var(--v-theme-brand)) 0%, rgb(var(--v-theme-brand-dark)) 100%);
 }
 
 .cta-btn {
-  color: #E64A19 !important;
+  color: rgb(var(--v-theme-brand)) !important;
 }
 .cta-btn:hover {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);

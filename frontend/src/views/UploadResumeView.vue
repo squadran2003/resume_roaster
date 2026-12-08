@@ -151,13 +151,13 @@ async function submit() {
 }
 
 .drop-zone:hover {
-  border-color: rgba(230, 74, 25, 0.4);
-  background: rgba(230, 74, 25, 0.02);
+  border-color: rgba(var(--v-theme-brand), 0.4);
+  background: rgba(var(--v-theme-brand), 0.02);
 }
 
 .drop-zone--active {
-  border-color: #E64A19 !important;
-  background: rgba(230, 74, 25, 0.06) !important;
+  border-color: rgb(var(--v-theme-brand)) !important;
+  background: rgba(var(--v-theme-brand), 0.06) !important;
   transform: scale(1.01);
 }
 

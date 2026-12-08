@@ -1,7 +1,8 @@
 [build]
-builder = "dockerfile"
+builder = "DOCKERFILE"
 dockerfilePath = "Dockerfile"
-buildArgs = ["VITE_API_BASE_URL"]
+# Build-time VITE_* values: Railway passes service variables to any matching
+# ARG in the Dockerfile automatically — set them per environment in the UI.
 
 [deploy]
 healthcheckPath = "/"

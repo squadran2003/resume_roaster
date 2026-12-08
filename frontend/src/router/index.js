@@ -1,4 +1,5 @@
 import { useAuthStore } from '../stores/auth'
+import { FEATURES } from '../config/site'
 
 // Route table. The router instance itself is created by ViteSSG (see main.js),
 // which selects memory history during static prerender and web history in the
@@ -40,6 +41,14 @@ export const routes = [
     component: () => import('../views/KeywordScannerView.vue'),
     meta: { public: true },
   },
+  // Not registered at all while the build flag is off (keeps it away from Google).
+  ...(FEATURES.ghostJobs
+    ? [{
+        path: '/ghost-job-checker',
+        component: () => import('../views/GhostJobCheckerView.vue'),
+        meta: { public: true },
+      }]
+    : []),
   { path: '/dashboard', component: () => import('../views/DashboardView.vue') },
   { path: '/upload', component: () => import('../views/UploadResumeView.vue') },
   { path: '/analysis/new', component: () => import('../views/NewAnalysisView.vue') },

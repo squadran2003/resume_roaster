@@ -214,6 +214,36 @@
         </v-expansion-panel>
       </v-expansion-panels>
 
+      <!-- Ghost & scam job check (feature flag + staff override) -->
+      <v-card v-if="showJobCheck" elevation="0" class="mb-6 pa-5 section-card">
+        <div class="d-flex align-center mb-1" style="gap: 8px;">
+          <v-icon icon="mdi-ghost-outline" color="primary" size="24" />
+          <div class="text-h6 font-weight-bold">Is this job real?</div>
+        </div>
+        <div class="text-body-2 text-medium-emphasis mb-4">
+          Check this posting for ghost-job and scam risk signals before you spend time applying. Free.
+        </div>
+        <JobCheckResult v-if="jobCheck.check.value?.status === 'done'" :check="jobCheck.check.value" />
+        <template v-else-if="jobCheck.running.value">
+          <v-progress-linear indeterminate color="primary" class="mb-2" rounded />
+          <div class="text-body-2 text-medium-emphasis">Reading the posting for ghost-job and scam signals…</div>
+        </template>
+        <div v-else class="d-flex flex-wrap align-center" style="gap: 12px;">
+          <v-select
+            v-model="jobSource"
+            :items="JOB_SOURCES"
+            label="Where did you find this job?"
+            density="compact"
+            hide-details
+            style="max-width: 320px; min-width: 240px;"
+          />
+          <v-btn color="primary" variant="flat" prepend-icon="mdi-shield-search" :disabled="!jobSource" @click="runJobCheck">
+            Check this job
+          </v-btn>
+        </div>
+        <v-alert v-if="jobCheck.error.value" type="error" density="compact" class="mt-3">{{ jobCheck.error.value }}</v-alert>
+      </v-card>
+
       <!-- Keyword Heatmap -->
       <v-card v-if="analysis.keyword_matches?.length" elevation="0" class="mb-6 pa-5 section-card">
         <div class="d-flex align-center mb-3" style="gap: 8px;">
@@ -340,6 +370,9 @@ import { useRoute } from 'vue-router'
 import { useAnalysisStore } from '../stores/analysis'
 import { useAuthStore } from '../stores/auth'
 import { analysisApi } from '../api/analysis'
+import JobCheckResult from '../components/JobCheckResult.vue'
+import { useJobCheck } from '../composables/useJobCheck'
+import { JOB_SOURCES } from '../utils/jobCheck'
 
 const route = useRoute()
 const analysisStore = useAnalysisStore()
@@ -347,6 +380,16 @@ const authStore = useAuthStore()
 const notify = inject('notify', () => {})
 
 const analysis = computed(() => analysisStore.current)
+
+// Ghost/scam check. The API only includes `job_check` when the feature is on
+// for this user (flag or staff), so its presence gates the card.
+const jobCheck = useJobCheck({ isAuthenticated: () => true })
+const jobSource = ref(null)
+const showJobCheck = computed(() => !!analysis.value && 'job_check' in analysis.value)
+
+function runJobCheck() {
+  jobCheck.start({ analysis_id: route.params.id, source: jobSource.value })
+}
 const polling = ref(false)
 const emailTab = ref(null)
 
@@ -555,6 +598,9 @@ onMounted(async () => {
   if (data.share_token) {
     shareToken.value = data.share_token
   }
+  if (data.job_check) {
+    jobCheck.resume(data.job_check)
+  }
 
   if (data.status === 'pending' || data.status === 'processing') {
     polling.value = true
@@ -584,7 +630,7 @@ onUnmounted(() => {
 
 .premium-card {
   border: 1px solid rgba(0, 0, 0, 0.06);
-  background: linear-gradient(135deg, rgba(230, 74, 25, 0.02), rgba(63, 81, 181, 0.02));
+  background: linear-gradient(135deg, rgba(var(--v-theme-brand), 0.02), rgba(63, 81, 181, 0.02));
 }
 
 .pulse-icon {

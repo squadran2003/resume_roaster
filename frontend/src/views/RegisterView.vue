@@ -3,10 +3,10 @@
     <!-- Brand panel (desktop) -->
     <div class="auth-brand d-none d-md-flex">
       <div class="d-flex flex-column justify-center pa-12">
-        <v-icon icon="mdi-fire" color="primary" size="56" class="mb-5" />
-        <h2 class="text-h4 font-weight-bold text-white mb-3">Resume Roaster</h2>
+        <v-icon :icon="brand.icon" color="primary" size="56" class="mb-5" />
+        <h2 class="text-h4 font-weight-bold text-white mb-3">{{ brand.name }}</h2>
         <p class="text-body-1" style="color: rgba(255,255,255,0.7); max-width: 340px;">
-          AI-powered match scoring, keyword analysis, bullet rewrites, and cover letters — in seconds.
+          {{ brand.authTagline }}
         </p>
         <div class="mt-10 d-flex flex-column" style="gap: 16px;">
           <div v-for="item in brandPoints" :key="item" class="d-flex align-center" style="gap: 10px;">
@@ -22,8 +22,8 @@
       <div style="width: 100%; max-width: 400px;">
         <!-- Mobile logo -->
         <div class="d-flex d-md-none align-center mb-6" style="gap: 8px;">
-          <v-icon icon="mdi-fire" color="primary" size="28" />
-          <span class="text-h6 font-weight-bold">Resume Roaster</span>
+          <v-icon :icon="brand.icon" color="primary" size="28" />
+          <span class="text-h6 font-weight-bold">{{ brand.name }}</span>
         </div>
 
         <h1 class="text-h5 font-weight-bold mb-1">Create your account</h1>
@@ -74,6 +74,14 @@
             :type="showPw ? 'text' : 'password'"
             required
             prepend-inner-icon="mdi-lock-check"
+            class="mb-3"
+          />
+          <v-select
+            v-model="heardAbout"
+            :items="heardAboutOptions"
+            label="How did you hear about us? (optional)"
+            prepend-inner-icon="mdi-bullhorn-outline"
+            clearable
             class="mb-4"
           />
           <div v-if="turnstileSiteKey" ref="turnstileRef" class="mb-4"></div>
@@ -95,19 +103,23 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useHead } from '@unhead/vue'
+import { siteUrl } from '../config/site'
+import { brand } from '../config/brand'
 import { useAuthStore } from '../stores/auth'
 import { authApi } from '../api/auth'
 import GoogleSignInButton from '../components/GoogleSignInButton.vue'
+import { getAttribution } from '../utils/attribution'
+import { track } from '../utils/analytics'
 
 useHead({
-  title: 'Create Account - Resume Roaster | Free AI Resume Analysis',
+  title: `Create Account - ${brand.name} | Free AI Resume Analysis`,
   meta: [
-    { name: 'description', content: 'Create a free Resume Roaster account. Get 2 free credits to analyze your resume with AI — no credit card required.' },
-    { property: 'og:title', content: 'Create Account - Resume Roaster | Free AI Resume Analysis' },
-    { property: 'og:url', content: 'https://resume-roaster.com/register' },
+    { name: 'description', content: `Create a free ${brand.name} account. Get 2 free credits to analyze your resume with AI — no credit card required.` },
+    { property: 'og:title', content: `Create Account - ${brand.name} | Free AI Resume Analysis` },
+    { property: 'og:url', content: siteUrl('/register') },
   ],
   link: [
-    { rel: 'canonical', href: 'https://resume-roaster.com/register' },
+    { rel: 'canonical', href: siteUrl('/register') },
   ],
 })
 
@@ -123,6 +135,18 @@ const error = ref(null)
 const success = ref(false)
 
 const googleClientId = ref('')
+const heardAbout = ref(null)
+// Values must match SignupAttribution.HeardAbout on the backend.
+const heardAboutOptions = [
+  { title: 'Search engine (Google, Bing…)', value: 'search' },
+  { title: 'LinkedIn', value: 'linkedin' },
+  { title: 'Reddit', value: 'reddit' },
+  { title: 'TikTok', value: 'tiktok' },
+  { title: 'YouTube', value: 'youtube' },
+  { title: 'Friend or colleague', value: 'friend' },
+  { title: 'AI assistant (ChatGPT, Claude…)', value: 'ai_assistant' },
+  { title: 'Other', value: 'other' },
+]
 const turnstileSiteKey = ref('')
 const turnstileToken = ref('')
 const turnstileRef = ref(null)
@@ -209,7 +233,9 @@ async function submit() {
   try {
     const payload = { email: email.value, password: password.value, password_confirm: password2.value }
     if (turnstileToken.value) payload.turnstile_token = turnstileToken.value
+    payload.attribution = { ...getAttribution(), heard_about: heardAbout.value || '' }
     await authApi.register(payload)
+    track('register', { method: 'email' })
     success.value = true
   } catch (e) {
     const data = e.response?.data
@@ -229,7 +255,7 @@ async function submit() {
 }
 
 .auth-brand {
-  background: linear-gradient(135deg, #0d0d1a 0%, #1a1a2e 50%, #0f3460 100%);
+  background: linear-gradient(135deg, rgb(var(--v-theme-hero-1)) 0%, rgb(var(--v-theme-hero-2)) 50%, rgb(var(--v-theme-hero-3)) 100%);
 }
 
 @media (max-width: 960px) {

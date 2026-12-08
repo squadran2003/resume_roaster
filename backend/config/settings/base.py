@@ -2,6 +2,8 @@ from pathlib import Path
 from datetime import timedelta
 from decouple import config, Csv
 
+from config.brand import get_brand
+
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 SECRET_KEY = config("DJANGO_SECRET_KEY")
@@ -11,6 +13,13 @@ DEBUG = config("DEBUG", default=False, cast=bool)
 ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="localhost,127.0.0.1", cast=Csv())
 
 FRONTEND_URL = config("FRONTEND_URL", default="http://localhost:5173")
+
+# Active brand (roaster | callback) — must match the frontend's VITE_BRAND.
+BRAND = get_brand(config("BRAND", default="roaster"))
+
+# Public canonical site URL (used in sitemap, robots.txt, share cards).
+# Changes when the domain moves — never hardcode the domain elsewhere.
+SITE_URL = config("SITE_URL", default=BRAND["default_site_url"]).rstrip("/")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -29,6 +38,7 @@ INSTALLED_APPS = [
     "apps.resumes",
     "apps.analysis",
     "apps.payments",
+    "apps.jobcheck",
 ]
 
 MIDDLEWARE = [
@@ -61,6 +71,8 @@ TEMPLATES = [
 ]
 
 ASGI_APPLICATION = "config.asgi.application"
+# Not used at runtime (gunicorn+uvicorn serve ASGI); Nixpacks' Django detection requires it.
+WSGI_APPLICATION = "config.wsgi.application"
 
 AUTH_USER_MODEL = "accounts.User"
 
@@ -97,6 +109,10 @@ REST_FRAMEWORK = {
         "anon": "20/hour",
         "user": "100/hour",
         "ai_endpoints": "10/hour",
+        # Ghost/scam job check (apps.jobcheck)
+        "job_check": "10/hour",
+        "job_check_anon": "1/day",
+        "job_check_poll": "300/hour",
     },
 }
 
@@ -123,6 +139,9 @@ OPENAI_MODEL = config("OPENAI_MODEL", default="gpt-4o")
 # --- Feature flags ---
 PAYMENTS_ENABLED = config("PAYMENTS_ENABLED", default=False, cast=bool)
 FREE_DAILY_ANALYSIS_LIMIT = config("FREE_DAILY_ANALYSIS_LIMIT", default=3, cast=int)
+# Ghost/scam job detection. Off until the domain move has settled; staff can
+# always use it (see apps.accounts.permissions.GhostJobsFeature).
+GHOST_JOBS_ENABLED = config("GHOST_JOBS_ENABLED", default=False, cast=bool)
 
 # --- Frontend origin (used for Stripe redirect URLs) ---
 FRONTEND_ORIGIN = config("FRONTEND_ORIGIN", default="http://localhost:5173")

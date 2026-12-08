@@ -14,7 +14,7 @@
         </div>
         <v-spacer />
         <v-btn color="white" variant="flat" prepend-icon="mdi-plus" @click="selectedPackIndex = null; showBuyDialog = true">
-          <span style="color: #E64A19;">Buy Credits</span>
+          <span style="color: rgb(var(--v-theme-brand));">Buy Credits</span>
         </v-btn>
       </div>
     </v-card>
@@ -370,7 +370,7 @@ function toggleCompare(id) {
 }
 
 .credits-gradient {
-  background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+  background: linear-gradient(135deg, rgb(var(--v-theme-hero-2)) 0%, rgb(var(--v-theme-hero-3)) 100%);
   border-radius: inherit;
 }
 

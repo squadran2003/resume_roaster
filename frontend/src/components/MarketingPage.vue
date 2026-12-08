@@ -10,18 +10,21 @@
         <h1 class="mk-title mb-5">{{ title }}</h1>
         <p class="mk-subtitle mx-auto mb-8">{{ subtitle }}</p>
         <div class="d-flex justify-center gap-4 flex-wrap mb-4">
-          <v-btn to="/register" color="primary" size="x-large" variant="flat" class="font-weight-bold px-8 mk-cta">
+          <v-btn :to="ctaHref ? undefined : '/register'" :href="ctaHref || undefined" color="primary" size="x-large" variant="flat" class="font-weight-bold px-8 mk-cta">
             {{ ctaText }}
           </v-btn>
           <v-btn to="/" size="x-large" variant="outlined" color="white" class="px-8">
             See all tools
           </v-btn>
         </div>
-        <p class="text-body-2" style="color: rgba(255,255,255,0.6);">
-          2 free credits on signup — no credit card required.
+        <p v-if="heroNote" class="text-body-2" style="color: rgba(255,255,255,0.6);">
+          {{ heroNote }}
         </p>
       </v-container>
     </section>
+
+    <!-- Optional page-specific content (e.g. an inline tool) -->
+    <slot />
 
     <!-- Intro copy -->
     <section class="py-16 bg-surface">
@@ -113,7 +116,7 @@
       <v-container>
         <h2 class="text-h4 font-weight-bold mb-4 text-white">{{ ctaHeading }}</h2>
         <p class="text-body-1 mb-8 mx-auto" style="max-width:480px;opacity:.85;color:white;">{{ ctaSubtext }}</p>
-        <v-btn to="/register" color="white" size="x-large" variant="flat" class="font-weight-bold px-10 mk-cta-btn">
+        <v-btn :to="ctaHref ? undefined : '/register'" :href="ctaHref || undefined" color="white" size="x-large" variant="flat" class="font-weight-bold px-10 mk-cta-btn">
           {{ ctaText }}
         </v-btn>
       </v-container>
@@ -124,11 +127,11 @@
       <v-container>
         <div class="d-flex flex-wrap justify-space-between align-center gap-4">
           <router-link to="/" class="d-flex align-center text-decoration-none" style="gap: 8px;">
-            <v-icon icon="mdi-fire" color="primary" size="22" />
-            <span class="font-weight-bold">Resume Roaster</span>
+            <v-icon :icon="brand.icon" color="primary" size="22" />
+            <span class="font-weight-bold">{{ brand.name }}</span>
           </router-link>
           <span class="text-medium-emphasis text-body-2">
-            &copy; {{ new Date().getFullYear() }} Resume Roaster. All rights reserved.
+            &copy; {{ new Date().getFullYear() }} {{ brand.name }}. All rights reserved.
           </span>
           <div class="d-flex gap-4">
             <router-link to="/login" class="text-decoration-none text-medium-emphasis text-body-2">Login</router-link>
@@ -141,11 +144,16 @@
 </template>
 
 <script setup>
+import { brand } from '../config/brand'
+
 defineProps({
   eyebrow: { type: String, required: true },
   title: { type: String, required: true },
   subtitle: { type: String, required: true },
   ctaText: { type: String, default: 'Roast My Resume' },
+  // In-page anchor (e.g. '#check') for the CTAs instead of /register.
+  ctaHref: { type: String, default: '' },
+  heroNote: { type: String, default: '2 free credits on signup — no credit card required.' },
   introHeading: { type: String, required: true },
   introBody: { type: String, required: true },
   featuresHeading: { type: String, default: 'What you get' },
@@ -160,7 +168,7 @@ defineProps({
 
 <style scoped>
 .mk-hero {
-  background: linear-gradient(135deg, #0d0d1a 0%, #1a1a2e 40%, #0f3460 100%);
+  background: linear-gradient(135deg, rgb(var(--v-theme-hero-1)) 0%, rgb(var(--v-theme-hero-2)) 40%, rgb(var(--v-theme-hero-3)) 100%);
   color: white;
   position: relative;
   overflow: hidden;
@@ -172,7 +180,7 @@ defineProps({
   transform: translate(-50%, -50%);
   width: 700px;
   height: 700px;
-  background: radial-gradient(ellipse, rgba(230, 74, 25, 0.12) 0%, transparent 70%);
+  background: radial-gradient(ellipse, rgba(var(--v-theme-brand), 0.12) 0%, transparent 70%);
   pointer-events: none;
 }
 .mk-hero-content {
@@ -191,13 +199,13 @@ defineProps({
   color: rgba(255, 255, 255, 0.78);
 }
 .mk-cta {
-  box-shadow: 0 0 32px rgba(230, 74, 25, 0.35);
+  box-shadow: 0 0 32px rgba(var(--v-theme-brand), 0.35);
 }
 .mk-feature-icon {
   width: 64px;
   height: 64px;
   border-radius: 16px;
-  background: rgba(230, 74, 25, 0.08);
+  background: rgba(var(--v-theme-brand), 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -208,8 +216,8 @@ defineProps({
 }
 .mk-feature-card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 16px 40px rgba(230, 74, 25, 0.1) !important;
-  border-color: rgba(230, 74, 25, 0.25) !important;
+  box-shadow: 0 16px 40px rgba(var(--v-theme-brand), 0.1) !important;
+  border-color: rgba(var(--v-theme-brand), 0.25) !important;
 }
 .mk-steps-row {
   display: flex;
@@ -228,20 +236,20 @@ defineProps({
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #E64A19, #BF360C);
+  background: linear-gradient(135deg, rgb(var(--v-theme-brand)), rgb(var(--v-theme-brand-dark)));
   color: white;
   font-size: 1.25rem;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 16px rgba(230, 74, 25, 0.3);
+  box-shadow: 0 4px 16px rgba(var(--v-theme-brand), 0.3);
 }
 .mk-cta-section {
-  background: linear-gradient(135deg, #E64A19 0%, #BF360C 100%);
+  background: linear-gradient(135deg, rgb(var(--v-theme-brand)) 0%, rgb(var(--v-theme-brand-dark)) 100%);
 }
 .mk-cta-btn {
-  color: #E64A19 !important;
+  color: rgb(var(--v-theme-brand)) !important;
 }
 .mk-cta-btn:hover {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);

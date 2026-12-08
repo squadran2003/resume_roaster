@@ -1,2 +1,8 @@
+[build]
+# Pin Nixpacks: new Railway services default to Railpack, which ignores
+# nixpacks.toml (weasyprint system libs) and lays out the image differently.
+builder = "NIXPACKS"
+
 [deploy]
-startCommand = "bash start.sh"
+# Print cwd + listing first so a missing start.sh is diagnosable in deploy logs.
+startCommand = "bash -c 'echo cwd=$(pwd); ls -la; exec bash ./start.sh'"

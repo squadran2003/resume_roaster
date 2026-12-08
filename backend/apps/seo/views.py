@@ -5,8 +5,6 @@ from django.utils import timezone
 from django.utils.html import escape
 
 
-DOMAIN = "https://resume-roaster.com"
-
 PUBLIC_PATHS = [
     "/",
     "/login",
@@ -29,7 +27,7 @@ def robots_txt(request):
         "Disallow: /api/",
         "Disallow: /admin/",
         "",
-        f"Sitemap: {DOMAIN}/sitemap.xml",
+        f"Sitemap: {settings.SITE_URL}/sitemap.xml",
     ]
     return HttpResponse("\n".join(lines), content_type="text/plain")
 
@@ -42,7 +40,7 @@ def sitemap_xml(request):
         changefreq = "weekly" if path == "/" else "monthly"
         urls.append(
             f"  <url>\n"
-            f"    <loc>{DOMAIN}{path}</loc>\n"
+            f"    <loc>{settings.SITE_URL}{path}</loc>\n"
             f"    <lastmod>{today}</lastmod>\n"
             f"    <changefreq>{changefreq}</changefreq>\n"
             f"    <priority>{priority}</priority>\n"
@@ -88,7 +86,7 @@ def share_scorecard(request, token):
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Resume Score: {score}/100 — Resume Roaster</title>
+<title>Resume Score: {score}/100 — {escape(settings.BRAND["name"])}</title>
 <meta property="og:title" content="{escape(title)}">
 <meta property="og:description" content="{escape(description)}">
 <meta property="og:image" content="{escape(image_url)}">
@@ -103,7 +101,7 @@ def share_scorecard(request, token):
 <meta http-equiv="refresh" content="0;url={escape(share_page_url)}">
 </head>
 <body>
-<p>Redirecting to <a href="{escape(share_page_url)}">Resume Roaster</a>...</p>
+<p>Redirecting to <a href="{escape(share_page_url)}">{escape(settings.BRAND["name"])}</a>...</p>
 </body>
 </html>"""
     return HttpResponse(html, content_type="text/html")

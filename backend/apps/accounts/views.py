@@ -9,6 +9,7 @@ from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
+from .attribution import record_attribution
 from .models import User
 from .serializers import RegisterSerializer, MeSerializer
 
@@ -139,6 +140,7 @@ class GoogleAuthView(APIView):
                 first_name=idinfo.get("given_name", ""),
                 last_name=idinfo.get("family_name", ""),
             )
+            record_attribution(user, request.data.get("attribution"), signup_method="google")
 
         refresh = RefreshToken.for_user(user)
         return Response({
@@ -155,4 +157,7 @@ class PublicConfigView(APIView):
         return Response({
             "cloudflare_turnstile_site_key": settings.CLOUDFLARE_TURNSTILE_SITE_KEY,
             "google_oauth_client_id": settings.GOOGLE_OAUTH_CLIENT_ID,
+            "payments_enabled": settings.PAYMENTS_ENABLED,
+            # Per-user (staff) override is on /auth/me/; this is the public flag.
+            "ghost_jobs_enabled": settings.GHOST_JOBS_ENABLED,
         })

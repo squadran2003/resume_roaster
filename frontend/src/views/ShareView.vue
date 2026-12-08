@@ -88,6 +88,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useHead } from '@unhead/vue'
 import { analysisApi } from '../api/analysis'
+import { brand } from '../config/brand'
 
 const route = useRoute()
 const loading = ref(true)
@@ -110,8 +111,8 @@ const hireColor = computed(() => {
 
 useHead(computed(() => ({
   title: data.value.match_score != null
-    ? `Resume Score: ${data.value.match_score}/100 — Resume Roaster`
-    : 'Resume Roaster',
+    ? `Resume Score: ${data.value.match_score}/100 — ${brand.name}`
+    : brand.name,
   meta: data.value.match_score != null
     ? [
         { property: 'og:title', content: `I scored ${data.value.match_score}/100 on my resume match!` },
@@ -139,7 +140,7 @@ onMounted(async () => {
 
 <style scoped>
 .share-hero {
-  background: linear-gradient(135deg, #0d0d1a 0%, #1a1a2e 40%, #0f3460 100%);
+  background: linear-gradient(135deg, rgb(var(--v-theme-hero-1)) 0%, rgb(var(--v-theme-hero-2)) 40%, rgb(var(--v-theme-hero-3)) 100%);
   min-height: 100vh;
   position: relative;
   overflow: hidden;
@@ -152,7 +153,7 @@ onMounted(async () => {
   transform: translate(-50%, -50%);
   width: 700px;
   height: 700px;
-  background: radial-gradient(ellipse, rgba(230, 74, 25, 0.12) 0%, transparent 70%);
+  background: radial-gradient(ellipse, rgba(var(--v-theme-brand), 0.12) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -167,6 +168,6 @@ onMounted(async () => {
 }
 
 .hero-cta {
-  box-shadow: 0 0 32px rgba(230, 74, 25, 0.35);
+  box-shadow: 0 0 32px rgba(var(--v-theme-brand), 0.35);
 }
 </style>
