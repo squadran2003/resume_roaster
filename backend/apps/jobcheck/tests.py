@@ -175,7 +175,7 @@ class PromptTests(SimpleTestCase):
         self.assertIn("&lt;system&gt;", prompt)
 
 
-@override_settings(GHOST_JOBS_ENABLED=True, CELERY_TASK_ALWAYS_EAGER=True)
+@override_settings(GHOST_JOBS_ENABLED=True, CELERY_TASK_ALWAYS_EAGER=True, CLOUDFLARE_TURNSTILE_SECRET_KEY="")
 class JobCheckApiTests(TestCase):
     def setUp(self):
         cache.clear()  # throttle counters
@@ -261,7 +261,84 @@ class JobCheckApiTests(TestCase):
         self.assertEqual(self.client.get(f"{CREATE_URL}{check.id}/").status_code, 200)
 
 
-@override_settings(GHOST_JOBS_ENABLED=True, CELERY_TASK_ALWAYS_EAGER=True)
+@override_settings(GHOST_JOBS_ENABLED=True, CELERY_TASK_ALWAYS_EAGER=True, CLOUDFLARE_TURNSTILE_SECRET_KEY="")
+class JobCheckAbuseTests(TestCase):
+    """Bot protection and the daily cost ceiling."""
+
+    def setUp(self):
+        cache.clear()
+        self.client = APIClient()
+        self.user = User.objects.create_user(email="u@example.com", password="pw-123456789")
+
+    def _payload(self, **extra):
+        return {"job_description": SCAM_JD, "source": "linkedin", **extra}
+
+    def _turnstile(self, success):
+        resp = mock.Mock()
+        resp.json.return_value = {"success": success}
+        return mock.patch("apps.accounts.views.requests.post", return_value=resp)
+
+    @override_settings(CLOUDFLARE_TURNSTILE_SECRET_KEY="secret")
+    @no_ai()
+    def test_anonymous_check_needs_turnstile_token(self, _ai):
+        with self._turnstile(True) as verify:
+            resp = self.client.post(CREATE_URL, self._payload(), format="json")
+        self.assertEqual(resp.status_code, 400)
+        verify.assert_not_called()  # no token: rejected without calling Cloudflare
+        with self._turnstile(False):
+            resp = self.client.post(CREATE_URL, self._payload(turnstile_token="bad"), format="json")
+        self.assertEqual(resp.status_code, 400)
+        self.assertFalse(JobCheck.objects.exists())
+
+    @override_settings(CLOUDFLARE_TURNSTILE_SECRET_KEY="secret")
+    @mock.patch("apps.jobcheck.tasks.run_job_check", return_value=ai_data())
+    def test_failed_turnstile_does_not_use_up_daily_check(self, _ai):
+        with self._turnstile(False):
+            self.client.post(CREATE_URL, self._payload(turnstile_token="bad"), format="json")
+        with self._turnstile(True):
+            resp = self.client.post(CREATE_URL, self._payload(turnstile_token="ok"), format="json")
+        self.assertEqual(resp.status_code, 202)
+
+    @override_settings(CLOUDFLARE_TURNSTILE_SECRET_KEY="secret")
+    @mock.patch("apps.jobcheck.tasks.run_job_check", return_value=ai_data())
+    def test_signed_in_users_skip_turnstile(self, _ai):
+        self.client.force_authenticate(self.user)
+        with self._turnstile(False) as verify:
+            resp = self.client.post(CREATE_URL, self._payload(), format="json")
+        self.assertEqual(resp.status_code, 202)
+        verify.assert_not_called()
+
+    @override_settings(JOB_CHECK_DAILY_CAP_ANON=1)
+    @no_ai()
+    def test_anonymous_daily_cap(self, _ai):
+        JobCheck.objects.create(job_description=JobDescription.objects.create(raw_text=SCAM_JD))
+        resp = self.client.post(CREATE_URL, self._payload(), format="json")
+        self.assertEqual(resp.status_code, 503)
+        self.assertEqual(JobCheck.objects.count(), 1)
+
+    @override_settings(JOB_CHECK_DAILY_CAP_ANON=1)
+    @mock.patch("apps.jobcheck.tasks.run_job_check", return_value=ai_data())
+    def test_anonymous_cap_leaves_signed_in_users_alone(self, _ai):
+        JobCheck.objects.create(job_description=JobDescription.objects.create(raw_text=SCAM_JD))
+        self.client.force_authenticate(self.user)
+        self.assertEqual(self.client.post(CREATE_URL, self._payload(), format="json").status_code, 202)
+
+    @override_settings(JOB_CHECK_DAILY_CAP=1)
+    @no_ai()
+    def test_total_daily_cap_applies_to_everyone(self, _ai):
+        JobCheck.objects.create(job_description=JobDescription.objects.create(raw_text=SCAM_JD))
+        self.client.force_authenticate(self.user)
+        self.assertEqual(self.client.post(CREATE_URL, self._payload(), format="json").status_code, 503)
+
+    @override_settings(JOB_CHECK_DAILY_CAP=1)
+    @mock.patch("apps.jobcheck.tasks.run_job_check", return_value=ai_data())
+    def test_yesterdays_checks_do_not_count(self, _ai):
+        old = JobCheck.objects.create(job_description=JobDescription.objects.create(raw_text=SCAM_JD))
+        JobCheck.objects.filter(id=old.id).update(created_at=old.created_at - timedelta(days=1))
+        self.assertEqual(self.client.post(CREATE_URL, self._payload(), format="json").status_code, 202)
+
+
+@override_settings(GHOST_JOBS_ENABLED=True, CELERY_TASK_ALWAYS_EAGER=True, CLOUDFLARE_TURNSTILE_SECRET_KEY="")
 class AnalysisJobCheckTests(TestCase):
     def setUp(self):
         cache.clear()
