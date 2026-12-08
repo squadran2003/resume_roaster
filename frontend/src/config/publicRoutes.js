@@ -10,6 +10,7 @@ export const PUBLIC_ROUTES = [
   { path: '/ats-resume-checker', changefreq: 'weekly', priority: '0.9' },
   { path: '/cover-letter-generator', changefreq: 'weekly', priority: '0.9' },
   { path: '/resume-keyword-scanner', changefreq: 'weekly', priority: '0.9' },
+  { path: '/ghost-job-checker', changefreq: 'weekly', priority: '0.9', feature: 'ghostJobs' },
   { path: '/login', changefreq: 'monthly', priority: '0.8' },
   { path: '/register', changefreq: 'monthly', priority: '0.8' },
 ]

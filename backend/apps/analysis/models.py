@@ -8,14 +8,31 @@ from apps.resumes.models import Resume
 
 
 class JobDescription(models.Model):
+    class Source(models.TextChoices):
+        LINKEDIN = "linkedin", "LinkedIn"
+        INDEED = "indeed", "Indeed"
+        GLASSDOOR = "glassdoor", "Glassdoor"
+        COMPANY_SITE = "company_site", "Company careers site"
+        RECRUITER = "recruiter", "Recruiter reached out"
+        JOB_BOARD_OTHER = "job_board_other", "Other job board"
+        OTHER = "other", "Other"
+
+    # Null only for anonymous ghost/scam job checks (apps.jobcheck).
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="job_descriptions",
+        null=True,
+        blank=True,
     )
     title = models.CharField(max_length=255, blank=True)
     company = models.CharField(max_length=255, blank=True)
     raw_text = models.TextField()
+    # Ghost/scam check inputs ("Where did you find this job?").
+    source = models.CharField(max_length=20, choices=Source.choices, blank=True)
+    source_url = models.URLField(max_length=500, blank=True, help_text="Stored only; never fetched")
+    posted_date = models.DateField(null=True, blank=True, help_text="User-entered")
+    location_hint = models.CharField(max_length=255, blank=True, help_text="AI-extracted")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

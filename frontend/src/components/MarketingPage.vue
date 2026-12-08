@@ -10,18 +10,21 @@
         <h1 class="mk-title mb-5">{{ title }}</h1>
         <p class="mk-subtitle mx-auto mb-8">{{ subtitle }}</p>
         <div class="d-flex justify-center gap-4 flex-wrap mb-4">
-          <v-btn to="/register" color="primary" size="x-large" variant="flat" class="font-weight-bold px-8 mk-cta">
+          <v-btn :to="ctaHref ? undefined : '/register'" :href="ctaHref || undefined" color="primary" size="x-large" variant="flat" class="font-weight-bold px-8 mk-cta">
             {{ ctaText }}
           </v-btn>
           <v-btn to="/" size="x-large" variant="outlined" color="white" class="px-8">
             See all tools
           </v-btn>
         </div>
-        <p class="text-body-2" style="color: rgba(255,255,255,0.6);">
-          2 free credits on signup — no credit card required.
+        <p v-if="heroNote" class="text-body-2" style="color: rgba(255,255,255,0.6);">
+          {{ heroNote }}
         </p>
       </v-container>
     </section>
+
+    <!-- Optional page-specific content (e.g. an inline tool) -->
+    <slot />
 
     <!-- Intro copy -->
     <section class="py-16 bg-surface">
@@ -113,7 +116,7 @@
       <v-container>
         <h2 class="text-h4 font-weight-bold mb-4 text-white">{{ ctaHeading }}</h2>
         <p class="text-body-1 mb-8 mx-auto" style="max-width:480px;opacity:.85;color:white;">{{ ctaSubtext }}</p>
-        <v-btn to="/register" color="white" size="x-large" variant="flat" class="font-weight-bold px-10 mk-cta-btn">
+        <v-btn :to="ctaHref ? undefined : '/register'" :href="ctaHref || undefined" color="white" size="x-large" variant="flat" class="font-weight-bold px-10 mk-cta-btn">
           {{ ctaText }}
         </v-btn>
       </v-container>
@@ -148,6 +151,9 @@ defineProps({
   title: { type: String, required: true },
   subtitle: { type: String, required: true },
   ctaText: { type: String, default: 'Roast My Resume' },
+  // In-page anchor (e.g. '#check') for the CTAs instead of /register.
+  ctaHref: { type: String, default: '' },
+  heroNote: { type: String, default: '2 free credits on signup — no credit card required.' },
   introHeading: { type: String, required: true },
   introBody: { type: String, required: true },
   featuresHeading: { type: String, default: 'What you get' },

@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "apps.resumes",
     "apps.analysis",
     "apps.payments",
+    "apps.jobcheck",
 ]
 
 MIDDLEWARE = [
@@ -108,6 +109,10 @@ REST_FRAMEWORK = {
         "anon": "20/hour",
         "user": "100/hour",
         "ai_endpoints": "10/hour",
+        # Ghost/scam job check (apps.jobcheck)
+        "job_check": "10/hour",
+        "job_check_anon": "1/day",
+        "job_check_poll": "300/hour",
     },
 }
 

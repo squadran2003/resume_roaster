@@ -19,12 +19,14 @@
       <template v-if="auth.isAuthenticated" class="d-none d-md-flex">
         <v-btn to="/dashboard" variant="text" color="white" class="d-none d-md-flex">Dashboard</v-btn>
         <v-btn to="/upload" variant="text" color="white" class="d-none d-md-flex">Upload</v-btn>
+        <v-btn v-if="FEATURES.ghostJobs && auth.ghostJobsEnabled" to="/ghost-job-checker" variant="text" color="white" class="d-none d-md-flex">Job Check</v-btn>
         <v-btn to="/account" variant="text" color="white" class="d-none d-md-flex">Account</v-btn>
         <v-btn @click="auth.logout" variant="text" color="white" prepend-icon="mdi-logout" class="d-none d-md-flex">
           Sign out
         </v-btn>
       </template>
       <template v-else>
+        <v-btn v-if="FEATURES.ghostJobs" to="/ghost-job-checker" variant="text" color="white" class="d-none d-md-flex">Ghost Job Checker</v-btn>
         <v-btn to="/login" variant="text" color="white" class="d-none d-md-flex">Login</v-btn>
         <v-btn to="/register" variant="flat" color="primary" class="d-none d-md-flex mr-2">Get Started</v-btn>
       </template>
@@ -52,11 +54,13 @@
           <v-list-item to="/upload" prepend-icon="mdi-upload" title="Upload Resume" @click="drawer = false" />
           <v-list-item to="/analysis/new" prepend-icon="mdi-robot" title="New Analysis" @click="drawer = false" />
           <v-list-item to="/linkedin" prepend-icon="mdi-linkedin" title="LinkedIn" @click="drawer = false" />
+          <v-list-item v-if="FEATURES.ghostJobs && auth.ghostJobsEnabled" to="/ghost-job-checker" prepend-icon="mdi-ghost-outline" title="Job Check" @click="drawer = false" />
           <v-list-item to="/account" prepend-icon="mdi-account-circle" title="Account" @click="drawer = false" />
           <v-divider class="my-2" />
           <v-list-item prepend-icon="mdi-logout" title="Sign out" @click="auth.logout(); drawer = false" />
         </template>
         <template v-else>
+          <v-list-item v-if="FEATURES.ghostJobs" to="/ghost-job-checker" prepend-icon="mdi-ghost-outline" title="Ghost Job Checker" @click="drawer = false" />
           <v-list-item to="/login" prepend-icon="mdi-login" title="Login" @click="drawer = false" />
           <v-list-item to="/register" prepend-icon="mdi-account-plus" title="Register" @click="drawer = false" />
         </template>
@@ -87,6 +91,7 @@ import { ref, reactive, onMounted, provide } from 'vue'
 import { useTheme } from 'vuetify'
 import { useAuthStore } from './stores/auth'
 import { brand } from './config/brand'
+import { FEATURES } from './config/site'
 
 const auth = useAuthStore()
 const theme = useTheme()

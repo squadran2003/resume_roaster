@@ -83,6 +83,35 @@
       </v-container>
     </section>
 
+    <!-- Ghost & scam job check (build flag; kept out of prerender/sitemap while off) -->
+    <section v-if="FEATURES.ghostJobs" class="py-16">
+      <v-container>
+        <div class="text-center mb-10">
+          <h2 class="text-h4 font-weight-bold mb-2">Only apply to jobs that can call you back</h2>
+          <p class="text-medium-emphasis mx-auto" style="max-width: 620px;">
+            Ghost jobs and job scams waste weeks of applications. Paste any posting and get two separate
+            checks — free, no account needed for your first one.
+          </p>
+        </div>
+        <v-row justify="center">
+          <v-col v-for="item in ghostJobPoints" :key="item.title" cols="12" sm="6" md="5">
+            <v-card height="100%" elevation="0" class="pa-6 feature-card">
+              <div class="d-flex align-center mb-3" style="gap: 10px;">
+                <v-icon :icon="item.icon" :color="item.color" size="28" />
+                <div class="text-h6 font-weight-bold">{{ item.title }}</div>
+              </div>
+              <div class="text-body-2 text-medium-emphasis">{{ item.description }}</div>
+            </v-card>
+          </v-col>
+        </v-row>
+        <div class="text-center mt-8">
+          <v-btn to="/ghost-job-checker" color="primary" size="large" variant="flat" prepend-icon="mdi-ghost-outline" class="font-weight-bold">
+            Check a Job Posting
+          </v-btn>
+        </div>
+      </v-container>
+    </section>
+
     <!-- How it works -->
     <section class="py-16">
       <v-container>
@@ -199,6 +228,7 @@
           <router-link to="/ats-resume-checker" class="text-decoration-none text-medium-emphasis text-body-2">ATS Resume Checker</router-link>
           <router-link to="/resume-keyword-scanner" class="text-decoration-none text-medium-emphasis text-body-2">Resume Keyword Scanner</router-link>
           <router-link to="/cover-letter-generator" class="text-decoration-none text-medium-emphasis text-body-2">Cover Letter Generator</router-link>
+          <router-link v-if="FEATURES.ghostJobs" to="/ghost-job-checker" class="text-decoration-none text-medium-emphasis text-body-2">Ghost Job Checker</router-link>
         </div>
         <v-divider class="mb-6" />
         <div class="d-flex flex-wrap justify-space-between align-center gap-4">
@@ -221,7 +251,7 @@
 
 <script setup>
 import { useHead } from '@unhead/vue'
-import { SITE_URL, siteUrl } from '../config/site'
+import { FEATURES, SITE_URL, siteUrl } from '../config/site'
 import { brand } from '../config/brand'
 import { useAuthStore } from '@/stores/auth'
 
@@ -342,6 +372,21 @@ const features = [
     icon: 'mdi-linkedin',
     title: 'LinkedIn Optimizer',
     description: 'Optimize your headline, About section, and skills for recruiter search visibility.',
+  },
+]
+
+const ghostJobPoints = [
+  {
+    icon: 'mdi-ghost-outline',
+    color: 'warning',
+    title: 'Ghost Job Risk',
+    description: 'Talent pools, "always hiring" listings, missing pay ranges and roles left open for months — signs a company may not be actively filling the job.',
+  },
+  {
+    icon: 'mdi-shield-alert-outline',
+    color: 'error',
+    title: 'Scam Risk',
+    description: 'Requests for money, equipment purchases or bank details, chat-only interviews and free-email recruiters — signs commonly associated with job fraud.',
   },
 ]
 

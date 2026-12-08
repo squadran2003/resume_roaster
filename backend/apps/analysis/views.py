@@ -18,6 +18,7 @@ from rest_framework.views import APIView
 
 logger = logging.getLogger(__name__)
 
+from apps.accounts.permissions import ghost_jobs_enabled_for
 from apps.resumes.models import Resume
 
 from .models import AnalysisResult, JobDescription, LinkedInAnalysis
@@ -89,12 +90,17 @@ class AnalysisCreateView(APIView):
 
 class AnalysisDetailView(APIView):
     def get(self, request, pk):
+        from apps.jobcheck.views import job_check_summary_for
+
         result = get_object_or_404(
             AnalysisResult,
             id=pk,
             resume__user=request.user,
         )
-        return Response(AnalysisResultSerializer(result).data)
+        data = AnalysisResultSerializer(result).data
+        if ghost_jobs_enabled_for(request.user):
+            data["job_check"] = job_check_summary_for(result, request.user)
+        return Response(data)
 
     def delete(self, request, pk):
         result = get_object_or_404(
