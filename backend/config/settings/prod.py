@@ -73,6 +73,25 @@ CSRF_TRUSTED_ORIGINS = config("CSRF_TRUSTED_ORIGINS", cast=Csv())
 # Railway terminates TLS at its proxy — trust the forwarded header
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
+# --- Client IP for throttling ---
+# The API is reached through exactly one proxy (Railway's edge), which appends
+# the real client IP to X-Forwarded-For. Without NUM_PROXIES, DRF keys anonymous
+# throttles on the whole header, which clients can forge to dodge rate limits.
+# If the API is ever put behind Cloudflare too, set NUM_PROXIES=2.
+REST_FRAMEWORK["NUM_PROXIES"] = config("NUM_PROXIES", default=1, cast=int)  # noqa: F405
+
+# --- Cache (throttle counters) ---
+# Shared Redis cache so rate limits hold across gunicorn workers and survive
+# deploys (the default in-memory cache is per process). Separate key prefix
+# from Celery's keys on the same Redis.
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": config("REDIS_URL"),
+        "KEY_PREFIX": "cache",
+    }
+}
+
 # --- Static files via WhiteNoise ---
 MIDDLEWARE = [  # noqa: F405
     "django.middleware.security.SecurityMiddleware",

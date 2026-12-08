@@ -63,6 +63,7 @@ export function jobCheckErrorMessage(error, isAuthenticated) {
       : "You've used today's free check. Create a free account to check more jobs."
   }
   if (status === 404) return 'Job checks are not available right now.'
+  if (status === 503) return "We've hit today's limit for free job checks. Please try again tomorrow."
   const data = error?.response?.data
   if (data?.detail) return data.detail
   if (data && typeof data === 'object') {

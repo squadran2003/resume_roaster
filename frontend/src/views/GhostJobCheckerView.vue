@@ -77,7 +77,17 @@
                   </template>
                 </v-alert>
 
-                <v-btn type="submit" color="primary" size="large" block :loading="running" prepend-icon="mdi-ghost-outline">
+                <div v-if="needsTurnstile" :ref="turnstile.el" class="mb-4 d-flex justify-center"></div>
+
+                <v-btn
+                  type="submit"
+                  color="primary"
+                  size="large"
+                  block
+                  :loading="running"
+                  :disabled="needsTurnstile && !turnstile.token.value"
+                  prepend-icon="mdi-ghost-outline"
+                >
                   Check this job
                 </v-btn>
                 <p v-if="!auth.isAuthenticated" class="text-caption text-medium-emphasis text-center mt-2">
@@ -106,6 +116,7 @@ import MarketingPage from '../components/MarketingPage.vue'
 import JobCheckResult from '../components/JobCheckResult.vue'
 import { useSeo } from '../composables/useSeo'
 import { useJobCheck } from '../composables/useJobCheck'
+import { useTurnstile } from '../composables/useTurnstile'
 import { useAuthStore } from '../stores/auth'
 import { siteUrl } from '../config/site'
 import { brand } from '../config/brand'
@@ -113,6 +124,10 @@ import { JOB_SOURCES, MIN_JD_LENGTH } from '../utils/jobCheck'
 
 const auth = useAuthStore()
 const { check, running, error, start } = useJobCheck({ isAuthenticated: () => auth.isAuthenticated })
+
+// Anonymous checks must pass Turnstile (signed-in users already did at login).
+const turnstile = useTurnstile({ enabled: () => !auth.isAuthenticated })
+const needsTurnstile = computed(() => !auth.isAuthenticated && !!turnstile.siteKey.value)
 
 const formRef = ref(null)
 const resultRef = ref(null)
@@ -141,7 +156,9 @@ async function submit() {
     company: form.company.trim(),
     source_url: form.source_url.trim(),
     posted_date: form.posted_date || null,
+    ...(needsTurnstile.value ? { turnstile_token: turnstile.token.value } : {}),
   })
+  if (needsTurnstile.value) turnstile.reset() // tokens are single-use
 }
 
 watch(running, async (isRunning) => {

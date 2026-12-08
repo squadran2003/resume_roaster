@@ -39,6 +39,7 @@ describe('jobCheck helpers', () => {
     expect(jobCheckErrorMessage({ response: { status: 400, data: { job_description: ['Too short.'] } } })).toBe('Too short.')
     expect(jobCheckErrorMessage({ response: { status: 400, data: { non_field_errors: ['Paste it.'] } } })).toBe('Paste it.')
     expect(jobCheckErrorMessage(new Error('network'))).toMatch(/try again/)
+    expect(jobCheckErrorMessage({ response: { status: 503 } })).toMatch(/tomorrow/)
   })
 
   it('offers the same sources as the backend', () => {

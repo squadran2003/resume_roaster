@@ -116,6 +116,12 @@ REST_FRAMEWORK = {
     },
 }
 
+# Hard daily ceilings on AI job checks (cost circuit breaker, counted from the DB
+# so they hold across workers and deploys). Anonymous checks have their own,
+# lower ceiling so bots can't use up signed-in users' share.
+JOB_CHECK_DAILY_CAP = config("JOB_CHECK_DAILY_CAP", default=500, cast=int)
+JOB_CHECK_DAILY_CAP_ANON = config("JOB_CHECK_DAILY_CAP_ANON", default=100, cast=int)
+
 # --- JWT ---
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=60),
